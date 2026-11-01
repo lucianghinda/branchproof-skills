@@ -1,0 +1,35 @@
+name: Verify
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # 0.12.1 is not published yet. Verify the exact supported source revision.
+      # Switch to lowest/latest released-version jobs after publication.
+      - uses: actions/checkout@v4
+        with:
+          repository: lucianghinda/branchproof
+          ref: 5b44a0c014ebf527650a6f45a77f19aede71d6f2
+          path: .branchproof-source
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+      - name: Build supported Branchproof
+        working-directory: .branchproof-source
+        run: gem build branchproof.gemspec
+      - name: Install supported Branchproof
+        run: gem install .branchproof-source/branchproof-0.12.1.gem --no-document
+      - name: Install the fixture test framework
+        run: gem install minitest --version '>= 5.25.5, < 7' --no-document
+      - name: Verify plugin behavior
+        env:
+          BRANCHPROOF_VERSION: "0.12.1"
+        run: ruby test/verify.rb

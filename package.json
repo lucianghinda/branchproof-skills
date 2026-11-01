@@ -1,0 +1,16 @@
+{
+  "name": "branchproof-skills",
+  "version": "0.1.0",
+  "description": "Branchproof coverage workflow for AI coding agents.",
+  "type": "module",
+  "main": ".opencode/plugins/branchproof.js",
+  "exports": {
+    ".": "./.opencode/plugins/branchproof.js"
+  },
+  "files": [
+    ".opencode/",
+    ".codex-plugin/",
+    ".claude-plugin/",
+    "skills/"
+  ]
+}

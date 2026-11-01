@@ -1,0 +1,14 @@
+{
+  "name": "branchproof-skills",
+  "description": "Local marketplace for the Branchproof coding skill.",
+  "owner": {
+    "name": "Branchproof"
+  },
+  "plugins": [
+    {
+      "name": "branchproof",
+      "source": "./",
+      "description": "Find Ruby decision coverage gaps and write focused tests."
+    }
+  ]
+}

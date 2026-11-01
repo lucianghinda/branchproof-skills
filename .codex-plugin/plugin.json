@@ -1,0 +1,9 @@
+{
+  "name": "branchproof",
+  "version": "0.1.0",
+  "description": "Find Ruby decision coverage gaps with Branchproof and write focused tests.",
+  "author": {
+    "name": "Branchproof"
+  },
+  "skills": "./skills/"
+}
