@@ -1,4 +1,4 @@
-# Reading Branchproof 0.12.1 gaps
+# Reading Branchproof gaps
 
 ## Trust the run first
 
@@ -26,14 +26,15 @@ The supported release has no JSON summary/gaps view. The saved report contains
 `run_metadata`. Changed runs additionally contain `changed_scope` and
 `changed_coverage` (and changed policy when configured). Do not invent a `gaps` key.
 
-Use `report SNAPSHOT --view summary --top 5` to rank and explain that exact
+Use `report SNAPSHOT --level 3 --view summary --top 5` to rank and explain that exact
 snapshot. Top limits each displayed list; it does not filter evidence or prove
 that hidden gaps are closed. Ranking prioritizes unexecuted decisions, then
 missing obligations; it is a count, not business-risk scoring.
 
-Join `source_inventory.decisions` to `source_inventory.sources` using `source_id`
-for path, line, column, expression, support status, kind and context. Join
-`analysis.decisions` using decision `id`. Inspect its condition evidence and
+Match each `source_inventory.decisions[].source_id` to the corresponding
+`source_inventory.source_units[].source_id` for the file's `relative_path`.
+The inventory decision gives the line, column, expression, support status, kind
+and context. Match its `id` to `analysis.decisions[].decision_id` for condition evidence and
 `decision_table` for rule obligations. `observations` contains runtime vectors
 and test attribution; reuse reaching test locations to find a suitable test home.
 If a schema differs, inspect it and the installed documentation rather than

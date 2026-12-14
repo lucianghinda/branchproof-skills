@@ -1,4 +1,4 @@
-# Measurement boundaries (Branchproof 0.12.1)
+# Measurement boundaries
 
 Use the installed gem's usage guide and diagnostics for detailed support. The
 reported `kind`, `context`, and `support_status` determine which criterion applies.
@@ -21,7 +21,9 @@ require execution; defining the callback is insufficient.
 
 Eager bitwise `&`, `|`, and `^` add no truthiness decision obligations (Ruby's
 integer zero is truthy). Unsupported syntax, unsafe predicates, data sections,
-heredocs, and limit overflows retain diagnostics/exclusions. Never interpret an
+unsupported heredoc predicates, and limit overflows retain diagnostics/exclusions.
+Branchproof 0.13.0 can instrument fallback decisions inside interpolated heredocs.
+Never interpret an
 excluded decision as covered, or expand the denominator by changing settings
 without an explicit task to change measurement.
 

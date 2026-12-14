@@ -38,6 +38,10 @@ Dir.glob(File.join(ROOT, "**/*.md")).each do |path|
 end
 workflow = YAML.safe_load(File.read(File.join(ROOT, ".github/workflows/verify.yml")))
 check(workflow.fetch("jobs").fetch("verify").fetch("steps").any?, "CI verification needs steps")
+check(skill.include?("selection") && skill.include?("source_inventory.source_units[].relative_path") &&
+      skill.include?("run_metadata.test_files"), "Skill must require checking selected source and test paths")
+check(skill.include?("unique temporary directory") && !skill.include?("/tmp/branchproof-before.json"),
+      "Skill snapshots must use unique paths")
 
 manifests = %w[.codex-plugin/plugin.json .claude-plugin/plugin.json].map do |path|
   JSON.parse(File.read(File.join(ROOT, path)))
@@ -78,7 +82,7 @@ version_out, version_err, version_status = Open3.capture3(
 )
 check(version_status.success?, version_err)
 version = Gem::Version.new(version_out.strip)
-check(Gem::Requirement.new(">= 0.12.1", "< 0.13").satisfied_by?(version), "Unsupported Branchproof #{version}")
+check(Gem::Requirement.new(">= 0.12.1", "< 0.14").satisfied_by?(version), "Unsupported Branchproof #{version}")
 
 # Every documented Branchproof option must exist in the installed CLI contract.
 help, help_error, help_status = Open3.capture3(*command, "--help")
@@ -89,6 +93,22 @@ Dir.glob(File.join(ROOT, "{README.md,skills/**/*.md}")).each do |path|
       check(help.include?(flag) || flag == "--help", "Unsupported documented flag #{flag} in #{path}")
     end
   end
+end
+
+def check_snapshot(document, expected_tests:)
+  sources = document.fetch("source_inventory").fetch("source_units")
+  check(sources.map { |source| source.fetch("relative_path") } == ["lib/access.rb"],
+        "Analyze JSON must identify the exact selected source path")
+  decision = document.fetch("source_inventory").fetch("decisions").fetch(0)
+  check(decision.fetch("source_id") == sources.first.fetch("source_id") &&
+        document.fetch("analysis").fetch("decisions").any? { |row| row.fetch("decision_id") == decision.fetch("id") },
+        "Agents must be able to trace the analysis back to the selected source")
+  check(document.dig("run_metadata", "test_files") == ["test/access_test.rb"],
+        "Analyze JSON must identify the exact selected test path")
+  baseline = document.fetch("baseline")
+  check(baseline.fetch("status") == "PASSED" && baseline.fetch("finalized") &&
+        baseline.fetch("executed_tests") == expected_tests && baseline.fetch("failed_tests").zero? &&
+        baseline.fetch("skipped_tests").zero?, "Expected #{expected_tests} passing tests and no skips")
 end
 
 def run_cli(command, directory, *args, expected: 0)
@@ -127,16 +147,25 @@ Dir.mktmpdir("branchproof-skill-") do |directory|
   selection = ["lib/**/*.rb", "--test", "test/**/*_test.rb", "--no-config", "--framework", "minitest"]
   doctor = JSON.parse(run_cli(command, directory, "doctor", *selection, "--format", "json"))
   check(doctor.fetch("status") == "ready", "Fixture doctor must be ready")
+  check(doctor.dig("selection", "source_patterns") == ["lib/**/*.rb"] &&
+        doctor.dig("selection", "test_patterns") == ["test/**/*_test.rb"], "Doctor must report exact fixture patterns")
+  check(doctor.dig("selection", "source_count") == 1 && doctor.dig("selection", "test_count") == 1,
+        "Doctor must report expected fixture counts")
   blocked = JSON.parse(run_cli(command, directory, "doctor", "missing/*.rb", "--test", "missing/*_test.rb",
                                "--no-config", "--format", "json", expected: 2))
   check(blocked.fetch("status") == "blocked", "Empty selection must block")
 
   before = File.join(directory, "before.json")
-  run_cli(command, directory, "analyze", *selection, "--format", "json", "--output", before)
+  run_cli(command, directory, "analyze", *selection, "--level", "1", "--format", "json", "--output", before)
   document = JSON.parse(File.read(before))
-  check(document.dig("baseline", "status") == "PASSED", "Baseline tests must pass")
-  summary = run_cli(command, directory, "report", before, "--view", "summary", "--top", "5")
+  check_snapshot(document, expected_tests: 1)
+  check(document.fetch("analysis").is_a?(Hash), "Level 1 snapshots must retain coverage analysis")
+  summary = run_cli(command, directory, "report", before, "--level", "3", "--view", "summary", "--top", "5")
   check(summary.include?("rules missing"), "Initial tests must leave a gap")
+  check(summary.include?("Cases to test") && summary.include?("Tests reaching this decision"),
+        "Level 3 must show detailed guidance from a level 1 snapshot")
+  conditions = run_cli(command, directory, "report", before, "--level", "3", "--view", "conditions")
+  check(conditions.downcase.include?("condition"), "Saved snapshot conditions view must render evidence:\n#{conditions}")
   tables = document.fetch("analysis").fetch("decisions").map { |decision| decision.fetch("decision_table") }
   missing_before = tables.sum { |table| table.fetch("missing_rules") }
   check(missing_before.positive?, "Fixture must begin with missing rules")
@@ -151,11 +180,13 @@ Dir.mktmpdir("branchproof-skill-") do |directory|
     end
   RUBY
   after = File.join(directory, "after.json")
-  run_cli(command, directory, "analyze", *selection, "--format", "json", "--output", after)
+  run_cli(command, directory, "analyze", *selection, "--level", "1", "--format", "json", "--output", after)
   closed = JSON.parse(File.read(after))
+  check_snapshot(closed, expected_tests: 3)
+  check(closed.fetch("analysis").is_a?(Hash), "Closed level 1 snapshots must retain coverage analysis")
   missing_after = closed.fetch("analysis").fetch("decisions").sum { |decision| decision.fetch("decision_table").fetch("missing_rules") }
   check(missing_after.zero?, "Counterpart tests must close all fixture rules")
-  final_summary = run_cli(command, directory, "report", after, "--view", "summary", "--top", "5")
+  final_summary = run_cli(command, directory, "report", after, "--level", "3", "--view", "summary", "--top", "5")
   check(final_summary.include?("No missing coverage"), "MC/DC and rule gaps must close")
   check(File.binread(source) == source_bytes, "Closing gaps must not modify application code")
 
