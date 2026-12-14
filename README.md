@@ -1,18 +1,16 @@
 # Branchproof skill
 
-This standalone skill helps an agent inspect a Ruby project with Branchproof, identify decision and MC/DC coverage gaps, and add focused tests. It supports Branchproof `>= 0.12.1, < 0.14`, including the verified 0.13.0 release candidate. The 0.13.0 version is not assumed to be published.
+This standalone skill helps an agent inspect a Ruby project with Branchproof, identify decision and MC/DC coverage gaps, and add focused tests. It supports Branchproof `>= 0.12.1, < 0.14`.
 
 ## Install
 
-Add a supported Branchproof release to the target project's Gemfile and bundle:
-
-Branchproof 0.12.1 is currently available from source, ahead of its RubyGems release. Until it is published, use this Gemfile entry and run `bundle install`:
+To use Branchproof 0.13.1 from source, add this entry to the target project's Gemfile and run `bundle install`.
 
 ```ruby
-gem "branchproof", git: "https://github.com/lucianghinda/branchproof.git", ref: "5b44a0c014ebf527650a6f45a77f19aede71d6f2", group: :test
+gem "branchproof", git: "https://github.com/lucianghinda/branchproof.git", ref: "8cb8561fb159b38652aeda0895bcfc3ead883275", group: :test
 ```
 
-After 0.12.1 is published, or when a later supported release is available:
+When a supported version is available on RubyGems, you can install it with Bundler.
 
 ```sh
 bundle add branchproof --version '>= 0.12.1, < 0.14' --group test
@@ -79,7 +77,7 @@ Run `ruby test/verify.rb` on Ruby 4.0+ with Node.js 22+ and npm available. To ve
 env BRANCHPROOF_GEM_PATH=../branchproof ruby test/verify.rb
 ```
 
-Otherwise the verifier uses an installed gem. `BRANCHPROOF_VERSION` selects an installed version. It checks package structure, OpenCode V1/V2 registration, and npm archive contents, then runs a real missing-rule/test/closure loop plus blocked preflight and changed-scope checks in a temporary project. CI builds and tests the pinned 0.12.1 source on Ruby 4.0; it will add published-version checks when 0.13.0 has an immutable release ref. Agent-host plugin installation is a separate manual check.
+Otherwise the verifier uses an installed gem. `BRANCHPROOF_VERSION` selects an installed version. The verifier checks package structure, OpenCode V1/V2 registration and npm archive contents. It then finds and closes a missing rule in a temporary project and checks blocked preflight and changed scope. CI builds and tests pinned 0.12.1 and 0.13.1 sources on Ruby 4.0. Agent-host plugin installation is a separate manual check.
 
 This folder is the standalone [branchproof-skills repository](https://github.com/lucianghinda/branchproof-skills).
 
