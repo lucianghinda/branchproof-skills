@@ -23,6 +23,25 @@ Use the project's configured source and test selections. If overriding, pass the
 
 Before analyzing, confirm doctor's `selection` has the intended source and test patterns and expected nonzero file counts. Check those patterns against the project's test layout; readiness alone does not mean the selection is complete. Keep the configured suite unless the task calls for a narrower scope. If you override it, state why and use the exact same selection for every run. In saved JSON, check `source_inventory.source_units[].relative_path` and `run_metadata.test_files` against expected paths; report any mismatch.
 
+## Choose the reporting interface
+
+Check the installed help before using shortcuts. Published 0.13.1 uses the
+full workflow below. If help lists `check`, `gaps`, `explain` and `verify`,
+you can use the compact interface with the same selection and verified base.
+
+- In steps 1 and 4, replace the analysis command with
+  `bundle exec branchproof check --save "$snapshot_dir/before.json" --json`.
+  Use a fresh `after.json` for step 4. Run only one command per snapshot.
+- Read `complete`, baseline status, policies, diagnostics and scope before
+  choosing a case. Use `bundle exec branchproof gaps "$snapshot_dir/before.json" --json`
+  and `bundle exec branchproof explain ID "$snapshot_dir/before.json" --json`
+  offline. Rows are samples. Use the saved file for full evidence.
+- After checking the new selection, run
+  `bundle exec branchproof verify "$snapshot_dir/before.json" "$snapshot_dir/after.json" --json`.
+  Exit 1 can mean partial progress. Report remaining and regressed decisions.
+  Exit 2 means the comparison could not establish closure. Never pass compact
+  stdout as a saved report.
+
 ## Find, test, verify
 
 1. Capture evidence in a unique temporary directory. Analyze runs the test suite. Level 1 still records coverage analysis but skips minimum test-set calculations:
