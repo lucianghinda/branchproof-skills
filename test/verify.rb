@@ -82,7 +82,7 @@ version_out, version_err, version_status = Open3.capture3(
 )
 check(version_status.success?, version_err)
 version = Gem::Version.new(version_out.strip)
-check(Gem::Requirement.new(">= 0.12.1", "< 0.14").satisfied_by?(version), "Unsupported Branchproof #{version}")
+check(Gem::Requirement.new(">= 0.12.1", "< 0.15").satisfied_by?(version), "Unsupported Branchproof #{version}")
 
 # Every documented Branchproof option must exist in the installed CLI contract.
 help, help_error, help_status = Open3.capture3(*command, "--help")

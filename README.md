@@ -1,6 +1,6 @@
 # Branchproof skill
 
-This standalone skill helps an agent inspect a Ruby project with Branchproof, identify decision and MC/DC coverage gaps, and add focused tests. It supports Branchproof `>= 0.12.1, < 0.14`.
+This standalone skill helps an agent inspect a Ruby project with Branchproof, identify decision and MC/DC coverage gaps, and add focused tests. It supports Branchproof `>= 0.12.1, < 0.15`.
 
 ## Install
 

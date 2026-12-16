@@ -9,7 +9,7 @@ Close coverage gaps with tests that exercise real application behavior. Preserve
 
 ## Check compatibility and readiness
 
-Run from the target project's root, using its bundle. This skill supports Branchproof **>= 0.12.1, < 0.14** on CRuby >= 4.0. Check the installed version and project setup.
+Run from the target project's root, using its bundle. This skill supports Branchproof **>= 0.12.1, < 0.15** on CRuby >= 4.0. Check the installed version and project setup.
 
 ```sh
 bundle exec ruby -rbranchproof -e 'puts Branchproof::VERSION'
