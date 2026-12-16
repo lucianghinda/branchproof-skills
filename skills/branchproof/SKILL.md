@@ -25,9 +25,10 @@ Before analyzing, confirm doctor's `selection` has the intended source and test 
 
 ## Choose the reporting interface
 
-Check the installed help before using shortcuts. Published 0.13.1 uses the
-full workflow below. If help lists `check`, `gaps`, `explain` and `verify`,
-you can use the compact interface with the same selection and verified base.
+Branchproof 0.14.0 adds a compact interface. Check the installed help for
+`check`, `gaps`, `explain` and `verify`. If all four are available, you can
+use them with the same selection and verified base. On earlier versions,
+follow the full workflow under “Find, test, verify”.
 
 - In steps 1 and 4, replace the analysis command with
   `bundle exec branchproof check --save "$snapshot_dir/before.json" --json`.
