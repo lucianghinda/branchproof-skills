@@ -13,10 +13,11 @@ jobs:
           - version: "0.12.1"
             ref: 5b44a0c014ebf527650a6f45a77f19aede71d6f2
           - version: "0.13.1"
-            ref: 8cb8561fb159b38652aeda0895bcfc3ead883275
+            ref: ""
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
+        if: matrix.ref != ''
         with:
           repository: lucianghinda/branchproof
           ref: ${{ matrix.ref }}
@@ -28,10 +29,15 @@ jobs:
         with:
           ruby-version: "4.0"
       - name: Build supported Branchproof
+        if: matrix.ref != ''
         working-directory: .branchproof-source
         run: gem build branchproof.gemspec
       - name: Install supported Branchproof
+        if: matrix.ref != ''
         run: gem install .branchproof-source/branchproof-${{ matrix.version }}.gem --no-document
+      - name: Install published Branchproof
+        if: matrix.ref == ''
+        run: gem install branchproof --version ${{ matrix.version }} --no-document
       - name: Install the fixture test framework
         run: gem install minitest --version '>= 5.25.5, < 7' --no-document
       - name: Verify plugin behavior

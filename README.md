@@ -4,17 +4,16 @@ This standalone skill helps an agent inspect a Ruby project with Branchproof, id
 
 ## Install
 
-To use Branchproof 0.13.1 from source, add this entry to the target project's Gemfile and run `bundle install`.
-
-```ruby
-gem "branchproof", git: "https://github.com/lucianghinda/branchproof.git", ref: "8cb8561fb159b38652aeda0895bcfc3ead883275", group: :test
-```
-
-When a supported version is available on RubyGems, you can install it with Bundler.
+Install the published 0.13.1 gem through Bundler:
 
 ```sh
-bundle add branchproof --version '>= 0.12.1, < 0.14' --group test
+bundle add branchproof --version 0.13.1 --group test
 ```
+
+If your project already uses a supported version, keep the existing bundle.
+Install the skill for your agent below, then try this request.
+
+> Review the decisions I changed since origin/main. Find one missing case, add a focused test of the intended behavior, and show me the evidence before and after. Leave production code and coverage settings alone.
 
 Confirm the installed version and check setup:
 
@@ -77,7 +76,7 @@ Run `ruby test/verify.rb` on Ruby 4.0+ with Node.js 22+ and npm available. To ve
 env BRANCHPROOF_GEM_PATH=../branchproof ruby test/verify.rb
 ```
 
-Otherwise the verifier uses an installed gem. `BRANCHPROOF_VERSION` selects an installed version. The verifier checks package structure, OpenCode V1/V2 registration and npm archive contents. It then finds and closes a missing rule in a temporary project and checks blocked preflight and changed scope. CI builds and tests pinned 0.12.1 and 0.13.1 sources on Ruby 4.0. Agent-host plugin installation is a separate manual check.
+Otherwise the verifier uses an installed gem. `BRANCHPROOF_VERSION` selects an installed version. The verifier checks package structure, OpenCode V1/V2 registration and npm archive contents. It then finds and closes a missing rule in a temporary project and checks blocked preflight and changed scope. CI tests the published 0.13.1 gem and the pinned 0.12.1 source on Ruby 4.0. Agent-host plugin installation is a separate manual check.
 
 This folder is the standalone [branchproof-skills repository](https://github.com/lucianghinda/branchproof-skills).
 

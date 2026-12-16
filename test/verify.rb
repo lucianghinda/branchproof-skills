@@ -156,6 +156,19 @@ Dir.mktmpdir("branchproof-skill-") do |directory|
   check(blocked.fetch("status") == "blocked", "Empty selection must block")
 
   before = File.join(directory, "before.json")
+  compact = help.include?("branchproof check ")
+  if compact
+    preview = JSON.parse(run_cli(command, directory, "init", "--dry-run"))
+    check(preview.fetch("framework") == "minitest", "Expected Minitest detection")
+    snapshot = File.join(directory, "check.json")
+    first = JSON.parse(run_cli(command, directory, "check", *selection, "--save", snapshot, "--json"))
+    check(first.fetch("complete") && first.fetch("total_gaps") == 1, "Expected one complete gap report")
+    check_snapshot(JSON.parse(File.read(snapshot)), expected_tests: 1)
+    gap = first.fetch("gaps").first
+    detail = JSON.parse(run_cli(command, directory, "explain", gap.fetch("id"), snapshot, "--json"))
+    check(detail.fetch("gaps") == [gap], "Decision lookup must retain the original evidence")
+    check(JSON.parse(run_cli(command, directory, "gaps", snapshot, "--json")) == first, "Saved gaps changed")
+  end
   run_cli(command, directory, "analyze", *selection, "--level", "1", "--format", "json", "--output", before)
   document = JSON.parse(File.read(before))
   check_snapshot(document, expected_tests: 1)
@@ -186,6 +199,11 @@ Dir.mktmpdir("branchproof-skill-") do |directory|
   check(closed.fetch("analysis").is_a?(Hash), "Closed level 1 snapshots must retain coverage analysis")
   missing_after = closed.fetch("analysis").fetch("decisions").sum { |decision| decision.fetch("decision_table").fetch("missing_rules") }
   check(missing_after.zero?, "Counterpart tests must close all fixture rules")
+  if compact
+    verdict = JSON.parse(run_cli(command, directory, "verify", snapshot, after, "--json"))
+    check(verdict.fetch("closed") == [gap.fetch("id")] && verdict.fetch("status") == "verified",
+          "Compact verification must confirm the same decision closed")
+  end
   final_summary = run_cli(command, directory, "report", after, "--level", "3", "--view", "summary", "--top", "5")
   check(final_summary.include?("No missing coverage"), "MC/DC and rule gaps must close")
   check(File.binread(source) == source_bytes, "Closing gaps must not modify application code")
